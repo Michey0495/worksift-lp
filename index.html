@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkSift - どの業務からAIを入れるべきか、数字で答える</title>
+  <meta name="description" content="業務プロセスを定量分析し、AI導入の優先順位とROIを自動算出。学術論文ベースの5軸スコアリングエンジンで、45種のAIツールから最適なものを推奨。">
+  <meta property="og:title" content="WorkSift - 業務プロセスAI代替性分析">
+  <meta property="og:description" content="どの業務からAIを入れるべきか、数字で答える。5軸スコアリングで業務のAI代替性を定量化するSaaS。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://worksift.jp">
+  <meta property="og:image" content="https://worksift.jp/img/og-image.jpg">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="img/favicon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ═══════════════════════════════════
+       TOKENS
+    ═══════════════════════════════════ */
+    :root {
+      --brand: #1a365d;
+      --brand-mid: #2c5282;
+      --brand-light: #3b82c4;
+      --accent: #2b6cb0;
+      --accent-subtle: #ebf0f7;
+      --text-1: #111827;
+      --text-2: #4b5563;
+      --text-3: #9ca3af;
+      --border: rgba(0,0,0,0.06);
+      --border-s: rgba(0,0,0,0.10);
+      --bg: #ffffff;
+      --bg-warm: #fafaf8;
+      --bg-warm-2: #f5f4f1;
+
+      --ff-en: 'Inter', system-ui, -apple-system, sans-serif;
+      --ff-ja: 'Noto Sans JP', 'Hiragino Sans', sans-serif;
+      --ff: var(--ff-ja);
+
+      --fs-display: clamp(2.25rem, 5vw, 3.5rem);
+      --fs-h2: clamp(1.625rem, 3.2vw, 2.375rem);
+      --fs-h3: clamp(1.125rem, 1.8vw, 1.375rem);
+      --fs-body: clamp(0.9375rem, 1.1vw, 1.0625rem);
+      --fs-sm: clamp(0.8125rem, 0.95vw, 0.9375rem);
+      --fs-xs: 0.75rem;
+
+      --sp-section: clamp(88px, 11vw, 140px);
+      --sp-block: clamp(48px, 6vw, 72px);
+      --max-w: 1160px;
+      --r: 14px;
+      --r-sm: 10px;
+      --r-xs: 6px;
+
+      --sh-1: 0 1px 2px rgba(0,0,0,0.04);
+      --sh-2: 0 4px 20px rgba(0,0,0,0.05), 0 1px 3px rgba(0,0,0,0.03);
+      --sh-3: 0 16px 48px rgba(0,0,0,0.07), 0 2px 6px rgba(0,0,0,0.03);
+      --sh-hero: 0 32px 80px rgba(26,54,93,0.12), 0 4px 16px rgba(26,54,93,0.06);
+
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    }
+
+    /* ═══════════════════════════════════
+       RESET
+    ═══════════════════════════════════ */
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{font-family:var(--ff);color:var(--text-1);background:var(--bg);line-height:1.8;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    img{max-width:100%;height:auto;display:block}
+    a{color:inherit;text-decoration:none}
+    button{font-family:inherit;cursor:pointer;border:none;background:none}
+    .en{font-family:var(--ff-en)}
+    .container{max-width:var(--max-w);margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+
+    /* ═══════════════════════════════════
+       REVEAL SYSTEM
+    ═══════════════════════════════════ */
+    .rv{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+    .rv.on{opacity:1;transform:none}
+    .st>.rv:nth-child(1){transition-delay:0s}
+    .st>.rv:nth-child(2){transition-delay:.1s}
+    .st>.rv:nth-child(3){transition-delay:.2s}
+    .st>.rv:nth-child(4){transition-delay:.3s}
+    .st>.rv:nth-child(5){transition-delay:.38s}
+    .st>.rv:nth-child(6){transition-delay:.46s}
+    .st>.rv:nth-child(7){transition-delay:.54s}
+    .st>.rv:nth-child(8){transition-delay:.62s}
+
+    /* ═══════════════════════════════════
+       NAV
+    ═══════════════════════════════════ */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:200;
+      background:rgba(255,255,255,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+    .nav.solid{border-bottom-color:var(--border);box-shadow:var(--sh-1)}
+    .nav-in{max-width:var(--max-w);margin:0 auto;padding:0 clamp(20px,4vw,48px);
+      height:60px;display:flex;align-items:center;justify-content:space-between}
+    .nav-logo{display:flex;align-items:center}
+    .nav-logo img{height:28px;width:auto}
+    .nav-r{display:flex;gap:28px;align-items:center}
+    .nav-r a{font-size:var(--fs-sm);color:var(--text-2);font-weight:500;transition:color .2s}
+    .nav-r a:hover{color:var(--brand)}
+    .nav-r a.nav-cta-btn{padding:7px 18px;background:var(--brand);color:#fff;font-size:var(--fs-xs);
+      font-weight:600;border-radius:var(--r-xs);transition:background .2s}
+    .nav-r a.nav-cta-btn:hover{background:var(--brand-mid)}
+    .hamburger{display:none;width:22px;height:18px;flex-direction:column;justify-content:space-between}
+    .hamburger span{height:2px;background:var(--brand);border-radius:1px;transition:.2s}
+
+    /* ═══════════════════════════════════
+       HERO
+    ═══════════════════════════════════ */
+    .hero{padding:clamp(130px,16vw,180px) 0 var(--sp-section);position:relative;overflow:hidden}
+    .hero::before{content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse 80% 60% at 70% 30%,rgba(43,108,176,.035),transparent),
+                 radial-gradient(ellipse 50% 50% at 20% 80%,rgba(26,54,93,.02),transparent);
+      pointer-events:none}
+    /* 微細なドットグリッド */
+    .hero::after{content:'';position:absolute;inset:0;
+      background-image:radial-gradient(circle,rgba(26,54,93,.04) 1px,transparent 1px);
+      background-size:24px 24px;pointer-events:none;opacity:.6}
+    .hero-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5vw,72px);align-items:center;position:relative;z-index:1}
+    .hero-catch{font-size:var(--fs-display);font-weight:700;color:var(--brand);line-height:1.4;letter-spacing:-.02em}
+    .hero-sub{font-size:var(--fs-body);color:var(--text-2);line-height:2;margin:24px 0 40px;max-width:460px}
+    .hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+    .btn-p{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;background:var(--brand);
+      color:#fff;font-size:var(--fs-body);font-weight:600;border-radius:var(--r-sm);
+      transition:all .25s var(--ease);box-shadow:0 2px 12px rgba(26,54,93,.2)}
+    .btn-p:hover{background:var(--brand-mid);box-shadow:0 6px 20px rgba(26,54,93,.25);transform:translateY(-2px)}
+    .btn-p svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .btn-s{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;
+      border:1px solid var(--border-s);color:var(--text-1);font-size:var(--fs-body);
+      font-weight:500;border-radius:var(--r-sm);transition:all .2s;background:transparent}
+    .btn-s:hover{background:var(--bg-warm);border-color:var(--text-3)}
+    .hero-note{margin-top:18px;font-size:var(--fs-xs);color:var(--text-3);letter-spacing:.01em}
+
+    /* ── Dashboard Screenshot ── */
+    .hero-mock{position:relative}
+    .hero-screenshot{width:100%;height:auto;border-radius:var(--r);
+      box-shadow:var(--sh-hero);position:relative;z-index:1;
+      border:1px solid rgba(0,0,0,.08)}
+    /* 背景イラスト装飾 */
+    .hero-illust-bg{position:absolute;top:-12%;right:-8%;width:65%;opacity:.10;pointer-events:none;z-index:0}
+    /* グロー効果 */
+    .hero-mock::before{content:'';position:absolute;top:50%;left:50%;width:80%;height:80%;
+      transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(43,108,176,.08),transparent 70%);
+      pointer-events:none;z-index:0;border-radius:50%}
+
+    /* ═══════════════════════════════════
+       NUMBERS BAR
+    ═══════════════════════════════════ */
+    .nums{background:var(--brand);padding:44px 0}
+    .nums-g{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center}
+    .nums-v{font-family:var(--ff-en);font-size:clamp(2rem,3.5vw,2.75rem);font-weight:800;color:#fff;
+      letter-spacing:-.03em;line-height:1.1}
+    .nums-l{font-size:var(--fs-xs);color:rgba(255,255,255,.7);margin-top:6px;font-weight:500}
+
+    /* ═══════════════════════════════════
+       SECTION BASE
+    ═══════════════════════════════════ */
+    .sec{padding:var(--sp-section) 0}
+    .sec.warm{background:var(--bg-warm)}
+    .sec-hd{margin-bottom:var(--sp-block)}
+    .sec-label{font-family:var(--ff-en);font-size:var(--fs-xs);font-weight:600;color:var(--accent);
+      letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+    .sec-title{font-size:var(--fs-h2);font-weight:700;color:var(--brand);line-height:1.45}
+    .sec-sub{font-size:var(--fs-body);color:var(--text-2);line-height:1.9;max-width:580px;margin-top:10px}
+
+    /* ═══════════════════════════════════
+       PROBLEM CARDS
+    ═══════════════════════════════════ */
+    .prob-g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .prob-illust{width:100%;max-width:160px;height:auto;margin:0 auto 16px;display:block;opacity:.82}
+    .prob-c{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+      padding:36px 28px;transition:all .3s var(--ease);position:relative}
+    .prob-c:hover{box-shadow:var(--sh-2);border-color:var(--border-s);transform:translateY(-2px)}
+    .prob-n{font-family:var(--ff-en);font-size:2.5rem;font-weight:800;color:rgba(43,108,176,.15);
+      line-height:1;margin-bottom:16px;letter-spacing:-.04em}
+    .prob-h{font-size:var(--fs-h3);font-weight:600;color:var(--brand);margin-bottom:12px;line-height:1.5}
+    .prob-t{font-size:var(--fs-sm);color:var(--text-2);line-height:1.85}
+
+    /* ═══════════════════════════════════
+       HOW IT WORKS
+    ═══════════════════════════════════ */
+    .how-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5vw,72px);align-items:center}
+    .how-vis{position:relative}
+    .how-vis svg{width:100%;height:auto}
+    .step-list{list-style:none}
+    .step-item{padding:24px 0;border-bottom:1px solid var(--border);position:relative;padding-left:64px}
+    .step-item:last-child{border-bottom:none}
+    .step-n{position:absolute;left:0;top:24px;width:44px;height:44px;border-radius:12px;
+      background:var(--accent-subtle);color:var(--accent);font-family:var(--ff-en);
+      font-weight:700;font-size:.9rem;display:flex;align-items:center;justify-content:center}
+    .step-h{font-size:var(--fs-body);font-weight:600;color:var(--brand);margin-bottom:4px}
+    .step-d{font-size:var(--fs-sm);color:var(--text-2);line-height:1.85}
+
+    /* ═══════════════════════════════════
+       FEATURES - BENTO GRID
+    ═══════════════════════════════════ */
+    .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+    .bento-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+      padding:36px 32px;transition:all .3s var(--ease);overflow:hidden;position:relative}
+    .bento-card:hover{box-shadow:var(--sh-2);border-color:var(--border-s)}
+    .bento-card::after{content:'';position:absolute;inset:0;border-radius:inherit;
+      opacity:0;transition:opacity .3s;pointer-events:none;
+      background:linear-gradient(135deg,rgba(43,108,176,.03),transparent 60%)}
+    .bento-card:hover::after{opacity:1}
+    .b-8{grid-column:span 8}
+    .b-4{grid-column:span 4}
+    .b-6{grid-column:span 6}
+    .b-12{grid-column:span 12}
+    .bento-wide{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+    .bento-icon{width:44px;height:44px;background:var(--accent-subtle);border-radius:11px;
+      display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+    .bento-icon svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.8;
+      stroke-linecap:round;stroke-linejoin:round}
+    .bento-h{font-size:var(--fs-h3);font-weight:600;color:var(--brand);margin-bottom:10px;line-height:1.5}
+    .bento-t{font-size:var(--fs-sm);color:var(--text-2);line-height:1.85}
+    .bento-detail{font-family:var(--ff-en);font-size:var(--fs-xs);color:var(--accent);
+      margin-top:14px;font-weight:600;letter-spacing:.01em}
+    .bento-vis{display:flex;align-items:center;justify-content:center;
+      background:var(--bg-warm);border-radius:var(--r-sm);padding:20px;min-height:200px}
+    .bento-vis svg{width:100%;max-width:320px;height:auto}
+
+    /* ═══════════════════════════════════
+       SHOWCASE (Feature Deep Dive)
+    ═══════════════════════════════════ */
+    .show-item{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5vw,72px);align-items:center;
+      padding:var(--sp-block) 0}
+    .show-item+.show-item{border-top:1px solid var(--border)}
+    .show-item.flip{direction:rtl}
+    .show-item.flip>*{direction:ltr}
+    .show-img{border-radius:var(--r);overflow:hidden;border:1px solid var(--border);box-shadow:var(--sh-3)}
+    .show-img svg,.show-img img{width:100%;height:auto;display:block}
+    .show-label{font-family:var(--ff-en);font-size:var(--fs-xs);font-weight:600;color:var(--accent);
+      letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+    .show-h{font-size:clamp(1.25rem,2.5vw,1.625rem);font-weight:700;color:var(--brand);
+      line-height:1.45;margin-bottom:14px}
+    .show-t{font-size:var(--fs-sm);color:var(--text-2);line-height:1.85}
+    .show-list{list-style:none;margin-top:20px}
+    .show-list li{font-size:var(--fs-sm);color:var(--text-1);padding:7px 0 7px 20px;position:relative;line-height:1.7}
+    .show-list li::before{content:'';position:absolute;left:0;top:14px;width:6px;height:6px;
+      border-radius:50%;background:var(--accent);opacity:.35}
+
+    /* ═══════════════════════════════════
+       EVIDENCE
+    ═══════════════════════════════════ */
+    .evi-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,4vw,56px);align-items:start}
+    .evi-text{font-size:var(--fs-body);color:var(--text-2);line-height:2}
+    .evi-text p+p{margin-top:16px}
+    .papers{display:flex;flex-direction:column;gap:14px}
+    .paper{background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);
+      padding:22px 24px;transition:all .2s}
+    .paper:hover{box-shadow:var(--sh-1);border-color:var(--border-s)}
+    .paper-t{font-size:var(--fs-sm);font-weight:600;color:var(--brand);margin-bottom:3px;line-height:1.5}
+    .paper-a{font-size:var(--fs-xs);color:var(--text-3)}
+    .paper-d{font-size:var(--fs-xs);color:var(--text-3);line-height:1.7;margin-top:4px}
+
+    /* ═══════════════════════════════════
+       USE CASES
+    ═══════════════════════════════════ */
+    .cases-g{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .case-c{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+      padding:32px 26px;transition:all .3s var(--ease)}
+    .case-c:hover{box-shadow:var(--sh-2);transform:translateY(-2px)}
+    .case-ind{font-family:var(--ff-en);font-size:var(--fs-xs);font-weight:600;color:var(--accent);
+      letter-spacing:.04em;margin-bottom:10px}
+    .case-h{font-size:var(--fs-body);font-weight:600;color:var(--brand);margin-bottom:10px;line-height:1.5}
+    .case-t{font-size:var(--fs-sm);color:var(--text-2);line-height:1.85;margin-bottom:20px}
+    .case-r{background:var(--bg-warm);border-radius:var(--r-xs);padding:16px;
+      display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .case-ml{font-size:.6875rem;color:var(--text-3);font-weight:500}
+    .case-mv{font-family:var(--ff-en);font-size:1.125rem;font-weight:700;color:var(--brand)}
+
+    /* ═══════════════════════════════════
+       PRICING
+    ═══════════════════════════════════ */
+    .price-toggle{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:var(--sp-block)}
+    .price-toggle span{font-size:var(--fs-sm);color:var(--text-3);font-weight:500;transition:color .2s;user-select:none}
+    .price-toggle span.act{color:var(--brand);font-weight:600}
+    .tog{width:48px;height:26px;background:var(--border-s);border-radius:13px;
+      position:relative;cursor:pointer;transition:background .2s}
+    .tog.on{background:var(--accent)}
+    .tog::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;
+      background:#fff;border-radius:50%;transition:transform .2s var(--ease);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+    .tog.on::after{transform:translateX(22px)}
+    .plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+    .plan{border:1px solid var(--border);border-radius:var(--r);padding:32px 22px;
+      background:var(--bg);display:flex;flex-direction:column;transition:all .3s var(--ease)}
+    .plan:hover{box-shadow:var(--sh-2)}
+    .plan.feat{border-color:var(--accent);box-shadow:var(--sh-2);position:relative}
+    .plan-badge{position:absolute;top:-12px;left:28px;background:var(--brand);color:#fff;
+      font-size:.6875rem;font-weight:700;padding:4px 16px;border-radius:var(--r-xs)}
+    .plan-name{font-size:var(--fs-body);font-weight:600;color:var(--brand);margin-bottom:10px}
+    .plan-price{font-family:var(--ff-en);font-size:clamp(2rem,3vw,2.5rem);font-weight:800;
+      color:var(--brand);letter-spacing:-.03em;margin-bottom:4px}
+    .plan-price span{font-size:var(--fs-sm);font-weight:400;color:var(--text-2)}
+    .plan-price .pv{font-size:inherit;font-weight:inherit;color:inherit}
+    .plan-desc{font-size:var(--fs-sm);color:var(--text-2);margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}
+    .plan-feat{list-style:none;flex:1;margin-bottom:28px}
+    .plan-feat li{font-size:var(--fs-sm);color:var(--text-1);padding:6px 0 6px 26px;position:relative;line-height:1.65}
+    .plan-feat li::before{content:'';position:absolute;left:2px;top:12px;width:10px;height:5px;
+      border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+    .plan-btn{display:block;text-align:center;padding:13px;border-radius:var(--r-sm);
+      font-size:var(--fs-sm);font-weight:600;transition:all .2s}
+    .plan-btn-o{border:1px solid rgba(26,54,93,.25);color:var(--brand)}
+    .plan-btn-o:hover{background:var(--bg-warm)}
+    .plan-btn-f{background:var(--brand);color:#fff}
+    .plan-btn-f:hover{background:var(--brand-mid)}
+
+    /* ═══════════════════════════════════
+       SIMULATOR
+    ═══════════════════════════════════ */
+    .sim{max-width:680px;margin:0 auto;background:var(--bg);border:1px solid var(--border-s);
+      border-radius:var(--r);padding:40px 36px}
+    .sim-step{margin-bottom:28px}
+    .sim-step:last-of-type{margin-bottom:0}
+    .sim-label{font-size:var(--fs-sm);font-weight:600;color:var(--brand);margin-bottom:12px}
+    .sim-opts{display:flex;gap:8px;flex-wrap:wrap}
+    .sim-opt{padding:10px 20px;border:1px solid var(--border-s);border-radius:var(--r-xs);
+      font-size:var(--fs-sm);color:var(--text-1);cursor:pointer;transition:all .15s;background:var(--bg)}
+    .sim-opt:hover{border-color:var(--accent)}
+    .sim-opt.sel{border-color:var(--brand);background:var(--brand);color:#fff;font-weight:600}
+    .sim-slider-row{display:flex;align-items:center;gap:16px}
+    .sim-slider{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;
+      background:var(--bg-warm-2);outline:none}
+    .sim-slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+      background:var(--brand);cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+    .sim-val{font-family:var(--ff-en);font-size:var(--fs-body);font-weight:600;color:var(--brand);min-width:48px;text-align:right}
+    .sim-result{margin-top:32px;padding:28px;background:var(--accent-subtle);border-radius:var(--r-sm);text-align:center}
+    .sim-result-label{font-size:var(--fs-sm);color:var(--text-2);margin-bottom:8px}
+    .sim-result-price{font-family:var(--ff-en);font-size:clamp(2rem,4vw,2.8rem);font-weight:800;color:var(--brand);letter-spacing:-.03em}
+    .sim-result-price span{font-size:var(--fs-body);font-weight:400;color:var(--text-2)}
+    .sim-result-note{font-size:var(--fs-xs);color:var(--text-3);margin-top:8px}
+    .sim-detail{margin-top:16px;font-size:var(--fs-sm);color:var(--text-2);line-height:1.7}
+    .sim-suggest{margin-top:16px;padding:14px 20px;background:#fff;border:1px solid var(--brand);
+      border-radius:var(--r-xs);font-size:var(--fs-sm);color:var(--brand);line-height:1.6;
+      display:none;text-align:left}
+    .sim-suggest.show{display:block}
+    .sim-suggest strong{font-weight:700}
+    .sim-suggest-save{font-family:var(--ff-en);font-weight:700}
+    .sim-hidden{display:none}
+    @media(max-width:600px){
+      .sim{padding:28px 20px}
+      .sim-opts{gap:6px}
+      .sim-opt{padding:8px 14px;font-size:var(--fs-xs)}
+    }
+
+    /* ═══════════════════════════════════
+       FAQ
+    ═══════════════════════════════════ */
+    .faq-list{max-width:740px}
+    .faq-i{border-bottom:1px solid var(--border)}
+    .faq-q{width:100%;text-align:left;padding:22px 0;font-size:var(--fs-body);font-weight:600;
+      color:var(--brand);display:flex;align-items:center;justify-content:space-between;gap:16px;
+      line-height:1.6;transition:color .2s}
+    .faq-q:hover{color:var(--brand-mid)}
+    .faq-ico{flex-shrink:0;width:20px;height:20px;position:relative}
+    .faq-ico::before,.faq-ico::after{content:'';position:absolute;background:var(--accent);border-radius:1px}
+    .faq-ico::before{top:50%;left:3px;right:3px;height:2px;transform:translateY(-50%)}
+    .faq-ico::after{left:50%;top:3px;bottom:3px;width:2px;transform:translateX(-50%);transition:transform .25s var(--ease)}
+    .faq-i.open .faq-ico::after{transform:translateX(-50%) scaleY(0)}
+    .faq-a{max-height:0;overflow:hidden;transition:max-height .35s var(--ease-out)}
+    .faq-a-in{padding:0 0 22px;font-size:var(--fs-sm);color:var(--text-2);line-height:1.85}
+
+    /* ═══════════════════════════════════
+       FINAL CTA
+    ═══════════════════════════════════ */
+    .cta-final{background:var(--brand);text-align:center;position:relative;overflow:hidden}
+    .cta-final::before{content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(43,108,176,.25),transparent);pointer-events:none}
+    .cta-final .sec-title{color:#fff}
+    .cta-final .sec-sub{color:rgba(255,255,255,.6);margin:12px auto 40px}
+    .cta-form{display:flex;gap:12px;max-width:440px;margin:0 auto}
+    .cta-in{flex:1;padding:14px 16px;border:1px solid rgba(255,255,255,.2);border-radius:var(--r-xs);
+      background:rgba(255,255,255,.08);color:#fff;font-family:var(--ff);font-size:var(--fs-sm);transition:all .2s}
+    .cta-in::placeholder{color:rgba(255,255,255,.5)}
+    .cta-in:focus{outline:none;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.1)}
+    .cta-btn{padding:14px 28px;background:#fff;color:var(--brand);border-radius:var(--r-xs);
+      font-size:var(--fs-sm);font-weight:600;transition:all .2s;white-space:nowrap}
+    .cta-btn:hover{background:rgba(255,255,255,.9)}
+    .cta-note{margin-top:14px;font-size:var(--fs-xs);color:rgba(255,255,255,.55)}
+
+    /* ═══════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════ */
+    .foot{background:var(--bg-warm);padding:48px 0;border-top:1px solid var(--border)}
+    .foot-in{display:flex;align-items:center;justify-content:space-between}
+    .foot-l{font-size:var(--fs-sm);color:var(--text-3)}
+    .foot-logo{margin-bottom:6px}
+    .foot-logo img{height:24px;width:auto}
+    .foot-r{display:flex;gap:24px}
+    .foot-r a{font-size:var(--fs-xs);color:var(--text-3);transition:color .2s}
+    .foot-r a:hover{color:var(--brand)}
+
+    /* ═══════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════ */
+    @media(max-width:1100px){
+      .plans{grid-template-columns:repeat(2,1fr);max-width:640px}
+    }
+    @media(max-width:960px){
+      .hero-g{grid-template-columns:1fr}
+      .hero-mock{order:-1;max-width:600px}
+      .prob-g,.cases-g{grid-template-columns:1fr;max-width:520px}
+      .prob-illust{max-width:120px}
+      .how-g,.evi-g,.show-item{grid-template-columns:1fr}
+      .show-item.flip{direction:ltr}
+      .nums-g{grid-template-columns:repeat(2,1fr)}
+      .bento{grid-template-columns:1fr}
+      .b-8,.b-4,.b-6,.b-12{grid-column:span 1}
+      .bento-wide{grid-template-columns:1fr}
+      .nav-r{display:none}
+      .hamburger{display:flex}
+      .nav-r.mob{display:flex;flex-direction:column;position:absolute;top:60px;left:0;right:0;
+        background:rgba(255,255,255,.98);backdrop-filter:blur(20px);padding:20px clamp(20px,4vw,48px);
+        gap:14px;border-bottom:1px solid var(--border);box-shadow:var(--sh-2)}
+    }
+    @media(max-width:600px){
+      .hero{padding-top:100px}
+      .nums-g{grid-template-columns:1fr 1fr;gap:20px}
+      .plans{grid-template-columns:1fr;max-width:400px}
+      .cta-form{flex-direction:column}
+      .foot-in{flex-direction:column;gap:24px;text-align:center}
+      .foot-r{justify-content:center;flex-wrap:wrap}
+      .hero-btns{flex-direction:column;width:100%}
+      .btn-p,.btn-s{text-align:center;width:100%;justify-content:center}
+    }
+
+    /* ═══════════════════════════════════
+       SVG CHART ANIMATIONS
+    ═══════════════════════════════════ */
+    @keyframes radar-draw{from{stroke-dashoffset:600}to{stroke-dashoffset:0}}
+    @keyframes bar-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+    @keyframes fade-up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .radar-line{stroke-dasharray:600;stroke-dashoffset:600}
+    .on .radar-line{animation:radar-draw 1.2s var(--ease) forwards .3s}
+    .bar-anim{transform-origin:bottom;transform:scaleY(0)}
+    .on .bar-anim{animation:bar-grow .8s var(--ease) forwards}
+    .on .bar-anim:nth-child(2){animation-delay:.1s}
+    .on .bar-anim:nth-child(3){animation-delay:.2s}
+    .on .bar-anim:nth-child(4){animation-delay:.3s}
+    .on .bar-anim:nth-child(5){animation-delay:.4s}
+    .dot-anim{opacity:0}
+    .on .dot-anim{animation:fade-up .5s var(--ease) forwards}
+    .on .dot-anim:nth-child(2){animation-delay:.15s}
+    .on .dot-anim:nth-child(3){animation-delay:.3s}
+    .on .dot-anim:nth-child(4){animation-delay:.45s}
+    .on .dot-anim:nth-child(5){animation-delay:.6s}
+    .on .dot-anim:nth-child(6){animation-delay:.75s}
+  </style>
+</head>
+<body>
+
+<!-- ───────── NAV ───────── -->
+<nav class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#" class="nav-logo"><img src="img/logo-nav.png" alt="WorkSift" height="28"></a>
+    <div class="nav-r" id="nav-r">
+      <a href="#features">機能</a>
+      <a href="#evidence">根拠</a>
+      <a href="#pricing">料金</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://app.worksift.jp" target="_blank" class="nav-cta-btn">無料で始める</a>
+    </div>
+    <button class="hamburger" id="hb" aria-label="メニュー"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- ───────── HERO ───────── -->
+<section class="hero">
+  <div class="container hero-g">
+    <div>
+      <h1 class="hero-catch">どの業務から<br>AIを入れるべきか、<br>数字で答える。</h1>
+      <p class="hero-sub">業務プロセスを入力するだけ。学術論文ベースの5軸スコアリングが、AI代替性スコア、推奨ツール、ROIを即座に算出します。</p>
+      <div class="hero-btns">
+        <a href="https://app.worksift.jp" target="_blank" class="btn-p">
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          無料で分析を始める
+        </a>
+        <a href="#how" class="btn-s">仕組みを見る</a>
+      </div>
+      <p class="hero-note">クレジットカード不要 / 5タスクまで無料 / 30秒で開始</p>
+    </div>
+    <div class="hero-mock">
+      <img src="img/hero-illust.png" alt="" class="hero-illust-bg" loading="lazy">
+      <img src="img/app-dashboard.png" alt="WorkSift ダッシュボード画面" class="hero-screenshot" loading="eager">
+    </div>
+  </div>
+</section>
+
+<!-- ───────── NUMBERS ───────── -->
+<section class="nums">
+  <div class="container nums-g">
+    <div><p class="nums-v" data-target="45" data-suffix="">0</p><p class="nums-l">対応AIツール</p></div>
+    <div><p class="nums-v" data-target="5" data-suffix="">0</p><p class="nums-l">スコアリング評価軸</p></div>
+    <div><p class="nums-v" data-target="4" data-suffix="">0</p><p class="nums-l">引用学術論文</p></div>
+    <div><p class="nums-v no-count">0-100</p><p class="nums-l">AI代替性スコア</p></div>
+  </div>
+</section>
+
+<!-- ───────── PROBLEMS ───────── -->
+<section class="sec warm">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">Problem</p>
+      <h2 class="sec-title">AI導入、こんな壁にぶつかっていませんか</h2>
+    </div>
+    <div class="prob-g st">
+      <div class="prob-c rv">
+        <img src="img/problem-01.png" alt="" class="prob-illust" loading="lazy">
+        <p class="prob-n en">01</p>
+        <h3 class="prob-h">何から手をつけていいかわからない</h3>
+        <p class="prob-t">社内に数百ある業務。どれがAI化に向いているのか、肌感覚で選んでしまい、効果が出ないまま予算だけ消える。DX推進担当者の75%が「優先順位付けが最大の課題」と回答している。</p>
+      </div>
+      <div class="prob-c rv">
+        <img src="img/problem-02.png" alt="" class="prob-illust" loading="lazy">
+        <p class="prob-n en">02</p>
+        <h3 class="prob-h">コンサルに頼むと数百万かかる</h3>
+        <p class="prob-t">業務分析だけで3ヶ月、費用は100万〜500万円。報告書が上がる頃にはAIツールのトレンドが変わっている。中堅企業がコンサルに払える額ではない。</p>
+      </div>
+      <div class="prob-c rv">
+        <img src="img/problem-03.png" alt="" class="prob-illust" loading="lazy">
+        <p class="prob-n en">03</p>
+        <h3 class="prob-h">上に説明する材料がない</h3>
+        <p class="prob-t">「AIを入れたい」は言える。けれど「なぜこの業務から始めるのか」「投資対効果はいくらか」を数字で示せなければ、稟議は通らない。根拠のない提案は却下される。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── HOW IT WORKS ───────── -->
+<section class="sec" id="how">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">How it works</p>
+      <h2 class="sec-title">3ステップで、AI導入の優先順位が決まる</h2>
+      <p class="sec-sub">業務の情報を入力するだけ。分析エンジンが自動で処理し、経営層に見せられるレポートまで出力します。</p>
+    </div>
+    <div class="how-g rv">
+      <div class="how-vis">
+        <!-- ── ステップ図解SVG ── -->
+        <svg viewBox="0 0 480 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Step 1: 入力フォーム -->
+          <rect x="20" y="20" width="440" height="80" rx="10" fill="#fafaf8" stroke="#e5e7eb"/>
+          <rect x="36" y="36" width="28" height="28" rx="7" fill="#2b6cb0"/>
+          <text x="50" y="55" fill="#fff" font-family="Inter,system-ui" font-size="14" font-weight="700" text-anchor="middle">1</text>
+          <text x="76" y="48" fill="#1a365d" font-family="Noto Sans JP,sans-serif" font-size="11" font-weight="600">タスク登録</text>
+          <rect x="76" y="56" width="200" height="24" rx="4" fill="#fff" stroke="#e5e7eb"/>
+          <text x="86" y="72" fill="#9ca3af" font-family="Noto Sans JP,sans-serif" font-size="9">日報集計の自動化</text>
+          <rect x="284" y="56" width="60" height="24" rx="4" fill="#fff" stroke="#e5e7eb"/>
+          <text x="294" y="72" fill="#9ca3af" font-family="Noto Sans JP,sans-serif" font-size="9">週5回</text>
+          <rect x="352" y="56" width="60" height="24" rx="4" fill="#fff" stroke="#e5e7eb"/>
+          <text x="362" y="72" fill="#9ca3af" font-family="Noto Sans JP,sans-serif" font-size="9">40分/回</text>
+
+          <!-- 矢印 1→2 -->
+          <path d="M240 100 L240 124" stroke="#2b6cb0" stroke-width="2" stroke-dasharray="4 3" opacity=".4"/>
+          <path d="M236 120 L240 128 L244 120" fill="#2b6cb0" opacity=".4"/>
+
+          <!-- Step 2: 分析中 -->
+          <rect x="60" y="132" width="360" height="80" rx="10" fill="#ebf0f7" stroke="#2b6cb0" stroke-opacity=".2"/>
+          <rect x="76" y="148" width="28" height="28" rx="7" fill="#2b6cb0"/>
+          <text x="90" y="167" fill="#fff" font-family="Inter,system-ui" font-size="14" font-weight="700" text-anchor="middle">2</text>
+          <text x="116" y="160" fill="#1a365d" font-family="Noto Sans JP,sans-serif" font-size="11" font-weight="600">5軸スコアリング実行中</text>
+          <!-- ミニスコアバー群 -->
+          <g transform="translate(116, 170)">
+            <text y="8" fill="#6b7280" font-size="7" font-family="Noto Sans JP,sans-serif">ルール</text>
+            <rect x="52" y="0" width="140" height="10" rx="5" fill="#fff" opacity=".5"/>
+            <rect x="52" y="0" width="112" height="10" rx="5" fill="#2b6cb0"/>
+            <text y="8" fill="#6b7280" font-size="7" font-family="Noto Sans JP,sans-serif" transform="translate(0,16)">データ</text>
+            <rect x="52" y="16" width="140" height="10" rx="5" fill="#fff" opacity=".5"/>
+            <rect x="52" y="16" width="98" height="10" rx="5" fill="#2b6cb0" opacity=".8"/>
+          </g>
+          <text x="332" y="168" fill="#2b6cb0" font-family="Inter,system-ui" font-size="28" font-weight="800">74</text>
+          <text x="368" y="168" fill="#2b6cb0" font-family="Noto Sans JP,sans-serif" font-size="9">/100</text>
+          <text x="332" y="184" fill="#6b7280" font-family="Inter,system-ui" font-size="9">E2 Level</text>
+
+          <!-- 矢印 2→3 -->
+          <path d="M240 212 L240 236" stroke="#2b6cb0" stroke-width="2" stroke-dasharray="4 3" opacity=".4"/>
+          <path d="M236 232 L240 240 L244 232" fill="#2b6cb0" opacity=".4"/>
+
+          <!-- Step 3: 出力 -->
+          <rect x="20" y="244" width="440" height="80" rx="10" fill="#fafaf8" stroke="#e5e7eb"/>
+          <rect x="36" y="260" width="28" height="28" rx="7" fill="#2b6cb0"/>
+          <text x="50" y="279" fill="#fff" font-family="Inter,system-ui" font-size="14" font-weight="700" text-anchor="middle">3</text>
+          <text x="76" y="272" fill="#1a365d" font-family="Noto Sans JP,sans-serif" font-size="11" font-weight="600">結果とアクションプラン</text>
+          <!-- ミニカード群 -->
+          <rect x="76" y="280" width="80" height="32" rx="5" fill="#fff" stroke="#e5e7eb"/>
+          <text x="86" y="293" fill="#9ca3af" font-size="7" font-family="Noto Sans JP,sans-serif">推奨ツール</text>
+          <text x="86" y="305" fill="#2b6cb0" font-size="9" font-weight="600" font-family="Inter,system-ui">Gemini API</text>
+          <rect x="164" y="280" width="80" height="32" rx="5" fill="#fff" stroke="#e5e7eb"/>
+          <text x="174" y="293" fill="#9ca3af" font-size="7" font-family="Noto Sans JP,sans-serif">月間削減</text>
+          <text x="174" y="305" fill="#1a365d" font-size="9" font-weight="600" font-family="Inter,system-ui">30,000 JPY</text>
+          <rect x="252" y="280" width="68" height="32" rx="5" fill="#fff" stroke="#e5e7eb"/>
+          <text x="262" y="293" fill="#9ca3af" font-size="7" font-family="Noto Sans JP,sans-serif">ROI</text>
+          <text x="262" y="305" fill="#2b6cb0" font-size="9" font-weight="700" font-family="Inter,system-ui">---</text>
+          <rect x="370" y="264" width="74" height="28" rx="6" fill="#1a365d"/>
+          <text x="386" y="282" fill="#fff" font-size="9" font-weight="600" font-family="Noto Sans JP,sans-serif">PDF出力</text>
+        </svg>
+      </div>
+      <ol class="step-list">
+        <li class="step-item">
+          <span class="step-n en">1</span>
+          <p class="step-h">業務タスクを登録する</p>
+          <p class="step-d">タスク名、頻度、所要時間、現状の課題を入力。テンプレートから選ぶこともできます。1タスク30秒程度で完了。</p>
+        </li>
+        <li class="step-item">
+          <span class="step-n en">2</span>
+          <p class="step-h">スコアリングエンジンが分析</p>
+          <p class="step-d">ルール明確度、データ標準化度、ナレッジ依存度、機密度、エラー率の5軸で自動評価。0〜100のAI代替性スコアとE0/E1/E2分類を即座に算出。</p>
+        </li>
+        <li class="step-item">
+          <span class="step-n en">3</span>
+          <p class="step-h">結果を確認し、行動に移す</p>
+          <p class="step-d">優先度マトリクス、ROIランキング、推奨AIツールをダッシュボードで確認。PDFレポートを出力すれば、そのまま稟議書の添付資料に。</p>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── FEATURES (BENTO) ───────── -->
+<section class="sec warm" id="features">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">Features</p>
+      <h2 class="sec-title">WorkSiftでできること</h2>
+    </div>
+    <div class="bento st">
+      <!-- ── 大: AI代替性スコアリング + レーダーチャート ── -->
+      <div class="bento-card b-8 rv">
+        <div class="bento-wide">
+          <div>
+            <div class="bento-icon"><svg viewBox="0 0 24 24"><path d="M12 20V10M18 20V4M6 20v-4"/></svg></div>
+            <h3 class="bento-h">AI代替性スコアリング</h3>
+            <p class="bento-t">5軸の評価指標でタスクごとにAI代替性を0〜100でスコアリング。Eloundou et al.（2023）のExposure Level分類に対応し、E0/E1/E2で自動分類。</p>
+            <p class="bento-detail">Weight: Rule 30% / Data 25% / Knowledge 20% / Confidentiality 15% / Error 10%</p>
+          </div>
+          <div class="bento-vis">
+            <!-- CSSアニメーション付きレーダーチャート -->
+            <svg viewBox="0 0 240 220" fill="none">
+              <!-- 背景グリッド -->
+              <polygon points="120,30 195,75 175,155 65,155 45,75" fill="none" stroke="#e5e7eb" stroke-width=".8"/>
+              <polygon points="120,52 175,84 162,143 78,143 65,84" fill="none" stroke="#e5e7eb" stroke-width=".5"/>
+              <polygon points="120,74 155,94 148,130 92,130 85,94" fill="none" stroke="#e5e7eb" stroke-width=".4"/>
+              <!-- 軸線 -->
+              <line x1="120" y1="30" x2="120" y2="96" stroke="#e5e7eb" stroke-width=".4"/>
+              <line x1="195" y1="75" x2="120" y2="96" stroke="#e5e7eb" stroke-width=".4"/>
+              <line x1="175" y1="155" x2="120" y2="96" stroke="#e5e7eb" stroke-width=".4"/>
+              <line x1="65" y1="155" x2="120" y2="96" stroke="#e5e7eb" stroke-width=".4"/>
+              <line x1="45" y1="75" x2="120" y2="96" stroke="#e5e7eb" stroke-width=".4"/>
+              <!-- データポリゴン -->
+              <polygon class="radar-line" points="120,38 188,78 170,150 72,148 52,78" fill="rgba(43,108,176,.08)" stroke="#2b6cb0" stroke-width="2"/>
+              <!-- ドット -->
+              <circle cx="120" cy="38" r="3.5" fill="#2b6cb0"/>
+              <circle cx="188" cy="78" r="3.5" fill="#2b6cb0"/>
+              <circle cx="170" cy="150" r="3.5" fill="#2b6cb0"/>
+              <circle cx="72" cy="148" r="3.5" fill="#2b6cb0"/>
+              <circle cx="52" cy="78" r="3.5" fill="#2b6cb0"/>
+              <!-- ラベル -->
+              <text x="120" y="20" text-anchor="middle" fill="#4b5563" font-size="10" font-family="Noto Sans JP,sans-serif">ルール明確度</text>
+              <text x="205" y="78" fill="#4b5563" font-size="10" font-family="Noto Sans JP,sans-serif">データ標準化度</text>
+              <text x="182" y="170" fill="#4b5563" font-size="10" font-family="Noto Sans JP,sans-serif">ナレッジ依存度</text>
+              <text x="58" y="170" text-anchor="end" fill="#4b5563" font-size="10" font-family="Noto Sans JP,sans-serif">機密度</text>
+              <text x="38" y="78" text-anchor="end" fill="#4b5563" font-size="10" font-family="Noto Sans JP,sans-serif">エラー許容度</text>
+              <!-- スコア中央 -->
+              <text x="120" y="102" text-anchor="middle" fill="#2b6cb0" font-family="Inter,system-ui" font-size="22" font-weight="800">74</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 小: ツール推奨 ── -->
+      <div class="bento-card b-4 rv">
+        <div class="bento-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></div>
+        <h3 class="bento-h">45種AIツール推奨</h3>
+        <p class="bento-t">ChatGPT、Gemini、Claude、Copilot、Dify、n8nなど45種から、タスク特性に最適なツールを自動マッチング。</p>
+        <p class="bento-detail">Lv1 Chat - Lv5 Dev Tools</p>
+      </div>
+
+      <!-- ── 小: ROI ── -->
+      <div class="bento-card b-4 rv">
+        <div class="bento-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <h3 class="bento-h">ROI自動算出</h3>
+        <p class="bento-t">週間削減時間、時給単価、ツール月額コストからROIを自動計算。回収期間の算出まで。</p>
+        <p class="bento-detail">Portfolio ROI across all tasks</p>
+      </div>
+
+      <!-- ── 大: 優先度マトリクス + 散布図 ── -->
+      <div class="bento-card b-8 rv">
+        <div class="bento-wide">
+          <div>
+            <div class="bento-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+            <h3 class="bento-h">優先度マトリクス</h3>
+            <p class="bento-t">X軸に導入難易度、Y軸にAIスコアをとったバブルチャートで優先度を可視化。クイックウィンが一目でわかります。</p>
+          </div>
+          <div class="bento-vis">
+            <!-- 散布図SVG -->
+            <svg viewBox="0 0 260 200" fill="none">
+              <!-- 軸 -->
+              <line x1="40" y1="170" x2="250" y2="170" stroke="#e5e7eb" stroke-width="1"/>
+              <line x1="40" y1="170" x2="40" y2="20" stroke="#e5e7eb" stroke-width="1"/>
+              <!-- グリッド -->
+              <line x1="40" y1="120" x2="250" y2="120" stroke="#e5e7eb" stroke-width=".3" stroke-dasharray="4"/>
+              <line x1="40" y1="70" x2="250" y2="70" stroke="#e5e7eb" stroke-width=".3" stroke-dasharray="4"/>
+              <line x1="145" y1="170" x2="145" y2="20" stroke="#e5e7eb" stroke-width=".3" stroke-dasharray="4"/>
+              <!-- クイックウィンゾーン -->
+              <rect x="40" y="20" width="105" height="100" rx="0" fill="rgba(43,108,176,.04)"/>
+              <text x="60" y="38" fill="#2b6cb0" font-family="Noto Sans JP,sans-serif" font-size="8" opacity=".5">Quick Win</text>
+              <!-- バブル -->
+              <circle class="dot-anim" cx="80" cy="52" r="14" fill="#2b6cb0" opacity=".7"/>
+              <circle class="dot-anim" cx="120" cy="80" r="10" fill="#2b6cb0" opacity=".5"/>
+              <circle class="dot-anim" cx="95" cy="105" r="11" fill="#2b6cb0" opacity=".55"/>
+              <circle class="dot-anim" cx="180" cy="60" r="12" fill="#1a365d" opacity=".4"/>
+              <circle class="dot-anim" cx="210" cy="130" r="8" fill="#1a365d" opacity=".25"/>
+              <circle class="dot-anim" cx="160" cy="140" r="9" fill="#1a365d" opacity=".3"/>
+              <!-- 軸ラベル -->
+              <text x="145" y="190" text-anchor="middle" fill="#9ca3af" font-family="Noto Sans JP,sans-serif" font-size="9">導入難易度 →</text>
+              <text x="12" y="95" fill="#9ca3af" font-family="Noto Sans JP,sans-serif" font-size="9" transform="rotate(-90,12,95)">AIスコア →</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 小: PDF ── -->
+      <div class="bento-card b-6 rv">
+        <div class="bento-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
+        <h3 class="bento-h">PDFレポート出力</h3>
+        <p class="bento-t">エグゼクティブサマリー、タスク詳細、ROIランキングを含むA4レポートをPDF出力。稟議書の添付資料として、そのまま社内で回せます。</p>
+      </div>
+
+      <!-- ── 小: チーム ── -->
+      <div class="bento-card b-6 rv">
+        <div class="bento-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+        <h3 class="bento-h">チーム共有</h3>
+        <p class="bento-t">組織アカウントでチームメンバーとデータを共有。ロール管理で権限を制御し、部門全体でAI導入計画を推進できます。</p>
+      </div>
+    </div>
+
+    <!-- SHOWCASE -->
+    <div style="margin-top:var(--sp-block)">
+      <div class="show-item rv">
+        <div class="show-img">
+          <!-- スコアリング詳細SVG -->
+          <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="480" height="300" fill="#fafaf8"/>
+            <text x="24" y="32" fill="#1a365d" font-family="Noto Sans JP,sans-serif" font-size="13" font-weight="700">スコアリング詳細</text>
+            <text x="24" y="50" fill="#9ca3af" font-family="Noto Sans JP,sans-serif" font-size="9">日報集計の自動化 / 製造業・品質管理部門</text>
+            <line x1="24" y1="62" x2="456" y2="62" stroke="#e5e7eb"/>
+            <!-- 5軸バー -->
+            <g font-family="Noto Sans JP,sans-serif" font-size="10">
+              <text x="24" y="90" fill="#4b5563">ルール明確度</text>
+              <rect x="120" y="78" width="280" height="16" rx="8" fill="#e5e7eb" opacity=".4"/>
+              <rect x="120" y="78" width="224" height="16" rx="8" fill="#2b6cb0"/>
+              <text x="352" y="90" fill="#2b6cb0" font-family="Inter,system-ui" font-weight="700">80</text>
+              <text x="24" y="120" fill="#4b5563">データ標準化度</text>
+              <rect x="120" y="108" width="280" height="16" rx="8" fill="#e5e7eb" opacity=".4"/>
+              <rect x="120" y="108" width="210" height="16" rx="8" fill="#2b6cb0" opacity=".85"/>
+              <text x="338" y="120" fill="#2b6cb0" font-family="Inter,system-ui" font-weight="700">75</text>
+              <text x="24" y="150" fill="#4b5563">ナレッジ依存度</text>
+              <rect x="120" y="138" width="280" height="16" rx="8" fill="#e5e7eb" opacity=".4"/>
+              <rect x="120" y="138" width="196" height="16" rx="8" fill="#2b6cb0" opacity=".7"/>
+              <text x="324" y="150" fill="#2b6cb0" font-family="Inter,system-ui" font-weight="700">70</text>
+              <text x="24" y="180" fill="#4b5563">機密度</text>
+              <rect x="120" y="168" width="280" height="16" rx="8" fill="#e5e7eb" opacity=".4"/>
+              <rect x="120" y="168" width="168" height="16" rx="8" fill="#2b6cb0" opacity=".55"/>
+              <text x="296" y="180" fill="#2b6cb0" font-family="Inter,system-ui" font-weight="700">60</text>
+              <text x="24" y="210" fill="#4b5563">エラー許容度</text>
+              <rect x="120" y="198" width="280" height="16" rx="8" fill="#e5e7eb" opacity=".4"/>
+              <rect x="120" y="198" width="196" height="16" rx="8" fill="#2b6cb0" opacity=".45"/>
+              <text x="324" y="210" fill="#2b6cb0" font-family="Inter,system-ui" font-weight="700">70</text>
+            </g>
+            <!-- 総合スコア -->
+            <rect x="24" y="236" width="432" height="48" rx="10" fill="#1a365d"/>
+            <text x="40" y="265" fill="rgba(255,255,255,.7)" font-family="Noto Sans JP,sans-serif" font-size="11">総合AIスコア</text>
+            <text x="420" y="268" fill="#fff" font-family="Inter,system-ui" font-size="24" font-weight="800" text-anchor="end">74</text>
+            <text x="426" y="268" fill="rgba(255,255,255,.5)" font-family="Inter,system-ui" font-size="12">/100</text>
+          </svg>
+        </div>
+        <div>
+          <p class="show-label">Scoring Engine</p>
+          <h3 class="show-h">学術論文に基づく再現可能なスコアリング</h3>
+          <p class="show-t">Frey & Osborne（2017）の自動化確率モデルと、Eloundouらの研究で明らかになったLLMの業務影響範囲を組み合わせた独自エンジン。感覚的な「できそう」ではなく、定量指標で判断できます。</p>
+          <ul class="show-list">
+            <li>各タスクを5軸で定量評価、0〜100スコアを算出</li>
+            <li>E0/E1/E2分類でLLMの影響度を自動判定</li>
+            <li>タスク特性と45種ツールの親和度マッチング</li>
+            <li>機密度に応じてセルフホスト型ツールを優先推奨</li>
+          </ul>
+        </div>
+      </div>
+      <div class="show-item flip rv">
+        <div class="show-img">
+          <img src="img/feature-scoring.png" alt="5軸スコアリングとツール推奨エンジン" style="background:#fafaf8;padding:24px" loading="lazy">
+        </div>
+        <div>
+          <p class="show-label">Transparency</p>
+          <h3 class="show-h">計算ロジックをすべて開示</h3>
+          <p class="show-t">スコアの算出根拠、重み配分、代替率の推定方法をアプリ内で閲覧できます。経営層への説明で「この数字はどこから来たのか」と聞かれても、すべて答えられます。</p>
+          <ul class="show-list">
+            <li>方法論ページで計算式と学術論文引用を全公開</li>
+            <li>各タスクのスコア内訳（軸ごとの寄与度）を表示</li>
+            <li>ツール推奨の理由を日本語で自動生成</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── EVIDENCE ───────── -->
+<section class="sec" id="evidence">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">Academic Foundation</p>
+      <h2 class="sec-title">感覚ではなく、論文に基づくスコアリング</h2>
+    </div>
+    <div class="evi-g rv">
+      <div class="evi-text">
+        <p>WorkSiftのスコアリングエンジンは、労働経済学とAI研究の知見を組み合わせて設計しています。</p>
+        <p>Frey & Osborneが提示した702職種の自動化確率モデルをベースに、Eloundouらの研究で明らかになったLLMの業務影響範囲を反映。McKinsey Global Instituteの業務自動化ポテンシャルデータも加味し、「どのタスク特性がAI代替されやすいか」を定量指標として実装しました。</p>
+        <p>コンサルタントの経験則ではなく、査読済み論文のデータに基づく分析。それが、WorkSiftの数字に対する信頼性の源泉です。</p>
+      </div>
+      <div class="papers">
+        <div class="paper">
+          <p class="paper-t">The Future of Employment: How Susceptible Are Jobs to Computerisation?</p>
+          <p class="paper-a en">Frey, C. B. & Osborne, M. A. (2017) / Oxford University</p>
+          <p class="paper-d">702職種の自動化確率を推定した先駆的研究。被引用数17,000件以上。</p>
+        </div>
+        <div class="paper">
+          <p class="paper-t">GPTs are GPTs: An Early Look at the Labor Market Impact Potential of LLMs</p>
+          <p class="paper-a en">Eloundou, T. et al. (2023) / OpenAI & UPenn</p>
+          <p class="paper-d">米国の全職種の約80%がLLMの影響を受けると報告。E0/E1/E2のタスクレベル影響評価を確立。</p>
+        </div>
+        <div class="paper">
+          <p class="paper-t">A Future That Works: Automation, Employment, and Productivity</p>
+          <p class="paper-a en">McKinsey Global Institute (2017)</p>
+          <p class="paper-d">46カ国・800以上の職種を分析。業務活動の45%が既存技術で自動化可能と報告。</p>
+        </div>
+        <div class="paper">
+          <p class="paper-t">What Can Machines Learn, and What Does It Mean for Occupations?</p>
+          <p class="paper-a en">Brynjolfsson, E., Mitchell, T. & Rock, D. (2018) / MIT & Stanford</p>
+          <p class="paper-d">機械学習のタスクレベル適性評価フレームワーク。21の評価基準を定義。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── USE CASES ───────── -->
+<section class="sec warm">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">Use Cases</p>
+      <h2 class="sec-title">想定される導入効果</h2>
+      <p class="sec-sub">業務棚卸しの実績から算出した、典型的な分析結果の例。</p>
+    </div>
+    <div class="cases-g st">
+      <div class="case-c rv">
+        <p class="case-ind en">Manufacturing / QC</p>
+        <h3 class="case-h">日報集計の自動化</h3>
+        <p class="case-t">各ラインの日報Excelを開き、異常値を拾い、週次レポートにまとめる作業。AIスコア74。GAS + Gemini APIで40分が5分に短縮。</p>
+        <div class="case-r">
+          <div><p class="case-ml">週間削減</p><p class="case-mv en">175 min</p></div>
+          <div><p class="case-ml">月間削減額</p><p class="case-mv en">30,000</p></div>
+          <div><p class="case-ml">ツールコスト</p><p class="case-mv en">0</p></div>
+          <div><p class="case-ml">ROI</p><p class="case-mv en">---</p></div>
+        </div>
+      </div>
+      <div class="case-c rv">
+        <p class="case-ind en">Service / Admin</p>
+        <h3 class="case-h">社内FAQ対応の効率化</h3>
+        <p class="case-t">Slackで寄せられる社内問い合わせに都度回答していた業務。AIスコア68。NotebookLMに社内マニュアルを投入し、FAQの7割が自己解決に。</p>
+        <div class="case-r">
+          <div><p class="case-ml">週間削減</p><p class="case-mv en">105 min</p></div>
+          <div><p class="case-ml">月間削減額</p><p class="case-mv en">28,000</p></div>
+          <div><p class="case-ml">ツールコスト</p><p class="case-mv en">0</p></div>
+          <div><p class="case-ml">ROI</p><p class="case-mv en">---</p></div>
+        </div>
+      </div>
+      <div class="case-c rv">
+        <p class="case-ind en">IT / Sales</p>
+        <h3 class="case-h">提案資料のドラフト作成</h3>
+        <p class="case-t">顧客ごとにカスタマイズした提案書の初稿作成。AIスコア62。Claude + 過去提案書をベースに、1件3時間が45分に。</p>
+        <div class="case-r">
+          <div><p class="case-ml">週間削減</p><p class="case-mv en">270 min</p></div>
+          <div><p class="case-ml">月間削減額</p><p class="case-mv en">72,000</p></div>
+          <div><p class="case-ml">ツールコスト</p><p class="case-mv en">3,000</p></div>
+          <div><p class="case-ml">ROI</p><p class="case-mv en">2,300%</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── PRICING ───────── -->
+<section class="sec" id="pricing">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">Pricing</p>
+      <h2 class="sec-title">料金プラン</h2>
+      <p class="sec-sub">小さく始めて、手応えを確かめてからスケールできます。</p>
+    </div>
+    <div class="price-toggle rv">
+      <span class="act" id="m-label">月額</span>
+      <div class="tog" id="p-tog"></div>
+      <span id="y-label">年額（17%お得）</span>
+    </div>
+    <div class="plans st">
+      <div class="plan rv">
+        <p class="plan-name">Free</p>
+        <p class="plan-price en">0<span>円</span></p>
+        <p class="plan-desc">まず試してみたい方に</p>
+        <ul class="plan-feat">
+          <li>タスク5件まで分析</li>
+          <li>AI代替性スコアリング</li>
+          <li>E0/E1/E2自動分類</li>
+          <li>ツール推奨（上位1件）</li>
+          <li>ローカル保存</li>
+        </ul>
+        <a href="https://app.worksift.jp" target="_blank" class="plan-btn plan-btn-o">今すぐ試す</a>
+      </div>
+      <div class="plan feat rv">
+        <span class="plan-badge">おすすめ</span>
+        <p class="plan-name">Pro</p>
+        <p class="plan-price en" data-m="3,000" data-y="30,000"><span class="pv">3,000</span><span>円</span><span class="pp"> / 月</span></p>
+        <p class="plan-desc">個人で本格的に使いたい方に</p>
+        <ul class="plan-feat">
+          <li>タスク分析 無制限</li>
+          <li>全スコアリング機能</li>
+          <li>ツール推奨（全45種）</li>
+          <li>ROI自動算出</li>
+          <li>ダッシュボード</li>
+          <li>Excel / PDFレポート出力</li>
+          <li>クラウド保存</li>
+          <li>メールサポート</li>
+        </ul>
+        <a href="https://app.worksift.jp" target="_blank" class="plan-btn plan-btn-f">14日間無料トライアル</a>
+      </div>
+      <div class="plan rv">
+        <p class="plan-name">Team</p>
+        <p class="plan-price en" data-m="9,800" data-y="98,000"><span class="pv">9,800</span><span>円</span><span class="pp"> / 月</span></p>
+        <p class="plan-desc">部門単位で導入したい組織に</p>
+        <ul class="plan-feat">
+          <li>Proの全機能</li>
+          <li>10ユーザーまで利用可</li>
+          <li>組織アカウント</li>
+          <li>共有ダッシュボード</li>
+          <li>ロール管理</li>
+          <li>実績トラッキング</li>
+          <li>チャットサポート</li>
+        </ul>
+        <a href="https://app.worksift.jp" target="_blank" class="plan-btn plan-btn-o">14日間無料トライアル</a>
+      </div>
+      <div class="plan rv">
+        <p class="plan-name">Business</p>
+        <p class="plan-price en" data-m="29,800" data-y="298,000"><span class="pv">29,800</span><span>円</span><span class="pp"> / 月</span></p>
+        <p class="plan-desc">35名以上なら最もお得。定額で全社展開</p>
+        <ul class="plan-feat">
+          <li>Teamの全機能</li>
+          <li>ユーザー数 無制限（何名でも定額）</li>
+          <li>部署横断の統合ダッシュボード</li>
+          <li>カスタムPDFレポート</li>
+          <li>外部システムAPI連携</li>
+          <li>SSO / SAML認証対応</li>
+          <li>専任カスタマーサクセス</li>
+          <li>導入・活用コンサルティング</li>
+          <li>オンボーディング研修（初回無料）</li>
+          <li>SLA 99.9%保証</li>
+        </ul>
+        <a href="https://app.worksift.jp" target="_blank" class="plan-btn plan-btn-o">お問い合わせ</a>
+      </div>
+    </div>
+
+    <!-- 料金シミュレーター -->
+    <div class="sim st" id="sim">
+      <p style="font-size:var(--fs-body);font-weight:700;color:var(--brand);margin-bottom:24px;text-align:center">料金シミュレーター</p>
+
+      <div class="sim-step">
+        <p class="sim-label">利用形態を選択</p>
+        <div class="sim-opts" id="sim-type">
+          <button class="sim-opt sel" data-v="individual">個人</button>
+          <button class="sim-opt" data-v="org">組織</button>
+        </div>
+      </div>
+
+      <div class="sim-step">
+        <p class="sim-label">プランを選択</p>
+        <div class="sim-opts" id="sim-plan">
+          <button class="sim-opt" data-v="free">Free</button>
+          <button class="sim-opt sel" data-v="pro">Pro</button>
+          <button class="sim-opt sim-hidden" data-v="team">Team</button>
+          <button class="sim-opt sim-hidden" data-v="business">Business</button>
+        </div>
+      </div>
+
+      <div class="sim-step sim-hidden" id="sim-users-step">
+        <p class="sim-label">利用人数</p>
+        <div class="sim-slider-row">
+          <input type="range" class="sim-slider" id="sim-users" min="1" max="200" value="10">
+          <span class="sim-val" id="sim-users-val">10名</span>
+        </div>
+      </div>
+
+      <div class="sim-step">
+        <p class="sim-label">契約期間</p>
+        <div class="sim-opts" id="sim-term">
+          <button class="sim-opt sel" data-v="monthly">月払い</button>
+          <button class="sim-opt" data-v="yearly">年払い（17%お得）</button>
+        </div>
+      </div>
+
+      <div class="sim-result">
+        <p class="sim-result-label">月額料金</p>
+        <p class="sim-result-price" id="sim-price">3,000<span> 円 / 月</span></p>
+        <p class="sim-result-note" id="sim-note">年払いの場合 30,000円 / 年（月あたり2,500円）</p>
+        <p class="sim-detail" id="sim-detail"></p>
+        <div class="sim-suggest" id="sim-suggest"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ───────── FAQ ───────── -->
+<section class="sec warm" id="faq">
+  <div class="container">
+    <div class="sec-hd rv">
+      <p class="sec-label">FAQ</p>
+      <h2 class="sec-title">よくある質問</h2>
+    </div>
+    <div class="faq-list rv">
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>分析にはどのくらい時間がかかりますか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">1タスクの登録に30秒〜1分程度。スコアリングは即座に完了します。20タスクを一気に登録しても10〜15分で全件の分析結果が出ます。テンプレートタスクを使えば、入力の手間をさらに減らせます。</div></div>
+      </div>
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>自社固有の業務でも正しく分析できますか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">タスクの特性を5軸で評価するため、業種・職種を問わず対応できます。製造業の品質管理から、サービス業の顧客対応、IT企業のコードレビューまで幅広い業務で実績があります。</div></div>
+      </div>
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>データのセキュリティは大丈夫ですか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">通信はTLS 1.2以上で暗号化。保存データはPostgreSQLに行レベルセキュリティ（RLS）を適用し、本人のデータのみアクセス可能です。データをクラウドに送りたくない場合は、ゲストモード（ブラウザ内保存のみ）で全機能が使えます。</div></div>
+      </div>
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>スコアリングの根拠は公開されていますか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">すべて公開しています。アプリ内の方法論ページで、計算式、重み配分、引用論文、代替率の推定ロジックを確認できます。根拠を追跡できる透明性の高い設計です。</div></div>
+      </div>
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>無料プランから有料への移行はスムーズですか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">無料プランのデータはそのまま引き継がれます。クレジットカードを登録するだけ。14日間の無料トライアルもあるので、Proプランの全機能をリスクなく試せます。</div></div>
+      </div>
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>組織プランの人数制限はどうなっていますか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">Teamプランは基本10名まで。11名以上は1名あたり月800円の追加で利用できます。Businessプランはユーザー数無制限で月29,800円の定額です。100名規模の組織でも追加料金はかかりません。料金シミュレーターで正確な月額を確認できます。</div></div>
+      </div>
+      <div class="faq-i">
+        <button class="faq-q" type="button"><span>解約はいつでもできますか?</span><span class="faq-ico"></span></button>
+        <div class="faq-a"><div class="faq-a-in">いつでも管理画面から即時解約できます。解約後もその月の末日まで有料機能が使え、データのエクスポートも可能。縛り契約はありません。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── FINAL CTA ───────── -->
+<section class="sec cta-final" id="signup">
+  <div class="container">
+    <div class="rv">
+      <h2 class="sec-title">あなたの業務、どれからAI化すべきか<br>30秒で見えてきます。</h2>
+      <p class="sec-sub">メールアドレスだけで開始。5タスクまで無料、クレジットカード不要。</p>
+      <a href="https://app.worksift.jp" target="_blank" class="cta-btn" style="display:inline-block;padding:16px 48px;font-size:var(--fs-body);border-radius:var(--r-sm)">無料で始める</a>
+      <p class="cta-note">30秒で登録完了 / いつでも解約可能 / データは完全削除OK</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── FOOTER ───────── -->
+<footer class="foot">
+  <div class="container foot-in">
+    <div class="foot-l">
+      <p class="foot-logo"><img src="img/logo-nav.png" alt="WorkSift" height="24"></p>
+      <p>&copy; 2026 WorkSift / 安田光喜. All rights reserved.</p>
+    </div>
+    <div class="foot-r">
+      <a href="#">利用規約</a>
+      <a href="#">プライバシーポリシー</a>
+      <a href="#">特定商取引法に基づく表記</a>
+      <a href="#">お問い合わせ</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════
+     SCRIPTS
+═══════════════════════════════════ -->
+<script>
+(function(){
+  'use strict';
+
+  // ── Nav scroll ──
+  var nav = document.getElementById('nav');
+  window.addEventListener('scroll', function(){
+    nav.classList.toggle('solid', window.scrollY > 30);
+  }, {passive:true});
+
+  // ── Mobile menu ──
+  var hb = document.getElementById('hb');
+  var nr = document.getElementById('nav-r');
+  hb.addEventListener('click', function(){ nr.classList.toggle('mob'); });
+  nr.addEventListener('click', function(e){
+    if(e.target.tagName==='A') nr.classList.remove('mob');
+  });
+
+  // ── Scroll reveal (IntersectionObserver) ──
+  var rvs = document.querySelectorAll('.rv');
+  if('IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){e.target.classList.add('on');obs.unobserve(e.target)}
+      });
+    },{threshold:0.08, rootMargin:'0px 0px -32px 0px'});
+    rvs.forEach(function(el){obs.observe(el)});
+  } else {
+    rvs.forEach(function(el){el.classList.add('on')});
+  }
+
+  // ── Animated counters ──
+  var counted = false;
+  function countUp(){
+    if(counted) return;
+    var nums = document.querySelectorAll('.nums-v[data-target]');
+    if(!nums.length) return;
+    var rect = nums[0].getBoundingClientRect();
+    if(rect.top > window.innerHeight) return;
+    counted = true;
+    nums.forEach(function(el){
+      var target = parseInt(el.dataset.target, 10);
+      var suffix = el.dataset.suffix || '';
+      var start = 0;
+      var duration = 1200;
+      var startTime = null;
+      function step(ts){
+        if(!startTime) startTime = ts;
+        var progress = Math.min((ts - startTime) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(start + (target - start) * eased) + suffix;
+        if(progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  window.addEventListener('scroll', countUp, {passive:true});
+  countUp();
+
+  // ── FAQ ──
+  document.querySelectorAll('.faq-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = this.closest('.faq-i');
+      var ans = item.querySelector('.faq-a');
+      var open = item.classList.contains('open');
+      document.querySelectorAll('.faq-i.open').forEach(function(o){
+        if(o!==item){o.classList.remove('open');o.querySelector('.faq-a').style.maxHeight='0'}
+      });
+      if(open){item.classList.remove('open');ans.style.maxHeight='0'}
+      else{item.classList.add('open');ans.style.maxHeight=ans.scrollHeight+'px'}
+    });
+  });
+
+  // ── Pricing toggle ──
+  var tog = document.getElementById('p-tog');
+  tog.addEventListener('click', function(){
+    var yearly = this.classList.toggle('on');
+    document.getElementById('m-label').classList.toggle('act',!yearly);
+    document.getElementById('y-label').classList.toggle('act',yearly);
+    document.querySelectorAll('.plan-price[data-m]').forEach(function(el){
+      el.querySelector('.pv').textContent = yearly ? el.dataset.y : el.dataset.m;
+      el.querySelector('.pp').textContent = yearly ? ' / 年' : ' / 月';
+    });
+  });
+
+  // ── Pricing simulator ──
+  (function(){
+    var prices = {free:0, pro:3000, team:9800, business:29800};
+    var yearlyDiscount = 0.83;
+    var state = {type:'individual', plan:'pro', users:10, term:'monthly'};
+
+    var simType = document.getElementById('sim-type');
+    var simPlan = document.getElementById('sim-plan');
+    var simTerm = document.getElementById('sim-term');
+    var simUsers = document.getElementById('sim-users');
+    var simUsersVal = document.getElementById('sim-users-val');
+    var simUsersStep = document.getElementById('sim-users-step');
+    var simPrice = document.getElementById('sim-price');
+    var simNote = document.getElementById('sim-note');
+    var simDetail = document.getElementById('sim-detail');
+    var simSuggest = document.getElementById('sim-suggest');
+
+    var planBtns = simPlan.querySelectorAll('.sim-opt');
+    var teamBtn = simPlan.querySelector('[data-v="team"]');
+    var bizBtn = simPlan.querySelector('[data-v="business"]');
+    var freeBtn = simPlan.querySelector('[data-v="free"]');
+    var proBtn = simPlan.querySelector('[data-v="pro"]');
+
+    function selectInGroup(container, val){
+      container.querySelectorAll('.sim-opt').forEach(function(b){
+        b.classList.toggle('sel', b.dataset.v === val);
+      });
+    }
+
+    function updateUI(){
+      var isOrg = state.type === 'org';
+
+      // 利用形態によるプラン表示切替
+      freeBtn.classList.toggle('sim-hidden', isOrg);
+      proBtn.classList.toggle('sim-hidden', isOrg);
+      teamBtn.classList.toggle('sim-hidden', !isOrg);
+      bizBtn.classList.toggle('sim-hidden', !isOrg);
+
+      // 組織の場合のデフォルトプラン
+      if(isOrg && (state.plan === 'free' || state.plan === 'pro')){
+        state.plan = 'team';
+      }
+      if(!isOrg && (state.plan === 'team' || state.plan === 'business')){
+        state.plan = 'pro';
+      }
+      selectInGroup(simPlan, state.plan);
+
+      // 人数スライダー表示
+      var showUsers = isOrg && state.plan === 'team';
+      simUsersStep.classList.toggle('sim-hidden', !showUsers);
+
+      // 計算
+      var base = prices[state.plan];
+      var monthly = base;
+      var yearly = Math.round(base * 12 * yearlyDiscount);
+      var monthlyIfYearly = Math.round(yearly / 12);
+
+      // Team: 10名超は1名あたり追加料金
+      var extraNote = '';
+      if(state.plan === 'team' && isOrg){
+        var extra = Math.max(0, state.users - 10);
+        if(extra > 0){
+          var perUser = 800;
+          var addon = extra * perUser;
+          monthly = base + addon;
+          yearly = Math.round(monthly * 12 * yearlyDiscount);
+          monthlyIfYearly = Math.round(yearly / 12);
+          extraNote = '基本10名 + 追加' + extra + '名 x ' + perUser.toLocaleString() + '円';
+        }
+      }
+
+      var displayMonthly = state.term === 'monthly' ? monthly : monthlyIfYearly;
+      var displayLabel = state.term === 'monthly' ? ' 円 / 月' : ' 円 / 月（年払い）';
+
+      simPrice.innerHTML = displayMonthly.toLocaleString() + '<span>' + displayLabel + '</span>';
+
+      // 注釈
+      if(state.plan === 'free'){
+        simNote.textContent = '無料で5タスクまで分析できます';
+        simDetail.textContent = '';
+      } else if(state.term === 'monthly'){
+        simNote.textContent = '年払いなら月あたり ' + monthlyIfYearly.toLocaleString() + '円（年間 ' + yearly.toLocaleString() + '円）';
+        simDetail.textContent = extraNote;
+      } else {
+        simNote.textContent = '年間 ' + yearly.toLocaleString() + '円の一括払い';
+        simDetail.textContent = extraNote;
+      }
+
+      // Businessおすすめ表示
+      var bizMonthly = prices.business;
+      var showSuggest = state.plan === 'team' && isOrg && monthly > bizMonthly;
+      simSuggest.classList.toggle('show', showSuggest);
+      if(showSuggest){
+        var saving = monthly - bizMonthly;
+        simSuggest.innerHTML =
+          '<strong>Businessプランの方がお得です</strong><br>' +
+          'この人数ならBusinessプラン（月額 ' + bizMonthly.toLocaleString() + '円・定額）に切り替えると、' +
+          '毎月 <span class="sim-suggest-save">' + saving.toLocaleString() + '円</span> 節約できます。' +
+          '<br>ユーザー数無制限に加え、SSO認証・API連携・専任サポート・導入コンサルティング・オンボーディング研修が付きます。';
+      }
+    }
+
+    function bindGroup(container, key){
+      container.querySelectorAll('.sim-opt').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          state[key] = this.dataset.v;
+          selectInGroup(container, state[key]);
+          updateUI();
+        });
+      });
+    }
+
+    bindGroup(simType, 'type');
+    bindGroup(simPlan, 'plan');
+    bindGroup(simTerm, 'term');
+
+    simUsers.addEventListener('input', function(){
+      state.users = parseInt(this.value, 10);
+      simUsersVal.textContent = state.users + '名';
+      updateUI();
+    });
+
+    updateUI();
+  })();
+})();
+</script>
+</body>
+</html>
