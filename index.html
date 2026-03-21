@@ -115,8 +115,8 @@
     /* ═══════════════════════════════════
        HERO
     ═══════════════════════════════════ */
+    .bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5}
     .hero{padding:clamp(130px,16vw,180px) 0 var(--sp-section);position:relative;overflow:hidden}
-    .hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.55}
     .hero-g{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5vw,72px);align-items:center;position:relative;z-index:1}
     .hero-catch{font-size:var(--fs-display);font-weight:700;color:var(--brand);line-height:1.4;letter-spacing:-.02em}
     .hero-sub{font-size:var(--fs-body);color:var(--text-2);line-height:2;margin:24px 0 40px;max-width:460px}
@@ -465,9 +465,10 @@
   </div>
 </nav>
 
+<canvas class="bg-canvas" id="hero-bg"></canvas>
+
 <!-- ───────── HERO ───────── -->
 <section class="hero">
-  <canvas class="hero-canvas" id="hero-bg"></canvas>
   <div class="container hero-g">
     <div>
       <h1 class="hero-catch">どの業務から<br>AIを入れるべきか、<br>数字で答える。</h1>
@@ -1302,22 +1303,20 @@
     updateUI();
   })();
 
-  // ── Hero 3D background animation (3 patterns, random per visit) ──
+  // ── 3D background animation (8 patterns, random per visit, full-page fixed) ──
   (function(){
     var canvas = document.getElementById('hero-bg');
     if(!canvas) return;
     var ctx = canvas.getContext('2d');
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W, H;
-    var pattern = Math.floor(Math.random() * 3);
-    // パターン番号をbodyに保持（デバッグ・切り替え用）
+    var TOTAL_PATTERNS = 8;
+    var pattern = Math.floor(Math.random() * TOTAL_PATTERNS);
     document.body.dataset.bgPattern = pattern;
 
     function resize(){
-      var rect = canvas.parentElement.getBoundingClientRect();
-      W = rect.width; H = rect.height;
+      W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
-      canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
@@ -1327,227 +1326,204 @@
     var accent = {r:43, g:108, b:176};
     var t = 0;
     var raf;
+    function rgba(c,a){ return 'rgba('+c.r+','+c.g+','+c.b+','+a+')'; }
 
-    // ─── パターン0: ワイヤーフレーム球体（回転する3Dメッシュ） ───
+    // ─── 0: ワイヤーフレーム球体 ───
     function drawWireSphere(){
-      ctx.clearRect(0, 0, W, H);
-      var cx = W * 0.72, cy = H * 0.45;
-      var radius = Math.min(W, H) * 0.32;
-      var rings = 12, segs = 18;
-      var pts = [];
-
-      for(var i = 0; i <= rings; i++){
-        var phi = Math.PI * i / rings;
-        for(var j = 0; j <= segs; j++){
-          var theta = 2 * Math.PI * j / segs;
-          var x = Math.sin(phi) * Math.cos(theta);
-          var y = Math.cos(phi);
-          var z = Math.sin(phi) * Math.sin(theta);
-          // 回転（Y軸 + X軸）
-          var cosA = Math.cos(t * 0.3), sinA = Math.sin(t * 0.3);
-          var cosB = Math.cos(t * 0.15), sinB = Math.sin(t * 0.15);
-          var x1 = x * cosA - z * sinA;
-          var z1 = x * sinA + z * cosA;
-          var y1 = y * cosB - z1 * sinB;
-          var z2 = y * sinB + z1 * cosB;
-          var scale = 1 / (1 + z2 * 0.3);
-          pts.push({
-            sx: cx + x1 * radius * scale,
-            sy: cy + y1 * radius * scale,
-            z: z2, ring: i, seg: j
-          });
-        }
-      }
-
-      // 経線と緯線を描画
-      ctx.lineWidth = 0.8;
-      for(var i = 0; i <= rings; i++){
-        ctx.beginPath();
-        for(var j = 0; j <= segs; j++){
-          var p = pts[i * (segs + 1) + j];
-          var alpha = 0.06 + (p.z + 1) * 0.08;
-          ctx.strokeStyle = 'rgba(' + brand.r + ',' + brand.g + ',' + brand.b + ',' + alpha + ')';
-          if(j === 0) ctx.moveTo(p.sx, p.sy);
-          else ctx.lineTo(p.sx, p.sy);
-        }
-        ctx.stroke();
-      }
-      for(var j = 0; j <= segs; j++){
-        ctx.beginPath();
-        for(var i = 0; i <= rings; i++){
-          var p = pts[i * (segs + 1) + j];
-          var alpha = 0.06 + (p.z + 1) * 0.08;
-          ctx.strokeStyle = 'rgba(' + accent.r + ',' + accent.g + ',' + accent.b + ',' + alpha + ')';
-          if(i === 0) ctx.moveTo(p.sx, p.sy);
-          else ctx.lineTo(p.sx, p.sy);
-        }
-        ctx.stroke();
-      }
-
-      // 交点にドット
-      for(var k = 0; k < pts.length; k++){
-        var p = pts[k];
-        if(p.ring % 2 === 0 && p.seg % 2 === 0){
-          var a = 0.08 + (p.z + 1) * 0.12;
-          ctx.fillStyle = 'rgba(' + accent.r + ',' + accent.g + ',' + accent.b + ',' + a + ')';
-          ctx.beginPath();
-          ctx.arc(p.sx, p.sy, 1.5 + (p.z + 1) * 0.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      ctx.clearRect(0,0,W,H);
+      var cx=W*0.72,cy=H*0.45,radius=Math.min(W,H)*0.32,rings=12,segs=18,pts=[];
+      for(var i=0;i<=rings;i++){var phi=Math.PI*i/rings;
+        for(var j=0;j<=segs;j++){var theta=2*Math.PI*j/segs;
+          var x=Math.sin(phi)*Math.cos(theta),y=Math.cos(phi),z=Math.sin(phi)*Math.sin(theta);
+          var cA=Math.cos(t*.3),sA=Math.sin(t*.3),cB=Math.cos(t*.15),sB=Math.sin(t*.15);
+          var x1=x*cA-z*sA,z1=x*sA+z*cA,y1=y*cB-z1*sB,z2=y*sB+z1*cB;
+          var sc=1/(1+z2*.3);
+          pts.push({sx:cx+x1*radius*sc,sy:cy+y1*radius*sc,z:z2,ring:i,seg:j});
+      }}
+      ctx.lineWidth=.8;
+      for(var i=0;i<=rings;i++){ctx.beginPath();
+        for(var j=0;j<=segs;j++){var p=pts[i*(segs+1)+j];
+          ctx.strokeStyle=rgba(brand,.06+(p.z+1)*.08);
+          j===0?ctx.moveTo(p.sx,p.sy):ctx.lineTo(p.sx,p.sy);}ctx.stroke();}
+      for(var j=0;j<=segs;j++){ctx.beginPath();
+        for(var i=0;i<=rings;i++){var p=pts[i*(segs+1)+j];
+          ctx.strokeStyle=rgba(accent,.06+(p.z+1)*.08);
+          i===0?ctx.moveTo(p.sx,p.sy):ctx.lineTo(p.sx,p.sy);}ctx.stroke();}
+      for(var k=0;k<pts.length;k++){var p=pts[k];
+        if(p.ring%2===0&&p.seg%2===0){ctx.fillStyle=rgba(accent,.08+(p.z+1)*.12);
+          ctx.beginPath();ctx.arc(p.sx,p.sy,1.5+(p.z+1)*.8,0,Math.PI*2);ctx.fill();}}
     }
 
-    // ─── パターン1: フローティングジオメトリ（回転する3D多面体群） ───
-    var shapes = [];
-    function initShapes(){
-      shapes = [];
-      for(var i = 0; i < 14; i++){
-        shapes.push({
-          x: Math.random() * 1.2 - 0.1,
-          y: Math.random() * 1.2 - 0.1,
-          z: Math.random() * 2 - 1,
-          size: 20 + Math.random() * 50,
-          rotSpeed: 0.2 + Math.random() * 0.6,
-          rotOffset: Math.random() * Math.PI * 2,
-          drift: 0.0003 + Math.random() * 0.0008,
-          driftAngle: Math.random() * Math.PI * 2,
-          sides: Math.random() > 0.5 ? 6 : 4,
-          color: Math.random() > 0.4 ? brand : accent
-        });
-      }
-    }
-    initShapes();
-
+    // ─── 1: フローティングジオメトリ ───
+    var shapes=[];
+    (function(){for(var i=0;i<14;i++) shapes.push({
+      x:Math.random()*1.2-.1,y:Math.random()*1.2-.1,z:Math.random()*2-1,
+      size:20+Math.random()*50,rotSpeed:.2+Math.random()*.6,rotOffset:Math.random()*Math.PI*2,
+      drift:.0003+Math.random()*.0008,driftAngle:Math.random()*Math.PI*2,
+      sides:Math.random()>.5?6:4,color:Math.random()>.4?brand:accent});})();
     function drawFloatingGeo(){
-      ctx.clearRect(0, 0, W, H);
-      for(var i = 0; i < shapes.length; i++){
-        var s = shapes[i];
-        s.x += Math.cos(s.driftAngle) * s.drift;
-        s.y += Math.sin(s.driftAngle) * s.drift;
-        if(s.x > 1.3) s.x = -0.2;
-        if(s.x < -0.3) s.x = 1.2;
-        if(s.y > 1.3) s.y = -0.2;
-        if(s.y < -0.3) s.y = 1.2;
-
-        var px = s.x * W, py = s.y * H;
-        var angle = t * s.rotSpeed + s.rotOffset;
-        var depth = (s.z + 1) * 0.5;
-        var alpha = 0.04 + depth * 0.08;
-        var sz = s.size * (0.6 + depth * 0.4);
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(angle);
-        // 3D風にスケール変形
-        ctx.scale(1, 0.6 + 0.4 * Math.cos(angle * 0.7));
-
-        ctx.strokeStyle = 'rgba(' + s.color.r + ',' + s.color.g + ',' + s.color.b + ',' + alpha + ')';
-        ctx.lineWidth = 0.8 + depth * 0.6;
-        ctx.beginPath();
-        for(var j = 0; j <= s.sides; j++){
-          var a = (Math.PI * 2 * j) / s.sides;
-          var vx = Math.cos(a) * sz, vy = Math.sin(a) * sz;
-          if(j === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
-        }
-        ctx.closePath();
-        ctx.stroke();
-
-        // 内側に小さい相似形
-        ctx.scale(0.5, 0.5);
-        ctx.rotate(angle * 0.3);
-        ctx.beginPath();
-        for(var j = 0; j <= s.sides; j++){
-          var a = (Math.PI * 2 * j) / s.sides;
-          var vx = Math.cos(a) * sz, vy = Math.sin(a) * sz;
-          if(j === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
-        }
-        ctx.closePath();
-        ctx.stroke();
-
-        ctx.restore();
-      }
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<shapes.length;i++){var s=shapes[i];
+        s.x+=Math.cos(s.driftAngle)*s.drift;s.y+=Math.sin(s.driftAngle)*s.drift;
+        if(s.x>1.3)s.x=-.2;if(s.x<-.3)s.x=1.2;if(s.y>1.3)s.y=-.2;if(s.y<-.3)s.y=1.2;
+        var px=s.x*W,py=s.y*H,angle=t*s.rotSpeed+s.rotOffset,depth=(s.z+1)*.5;
+        var alpha=.04+depth*.08,sz=s.size*(.6+depth*.4);
+        ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.scale(1,.6+.4*Math.cos(angle*.7));
+        ctx.strokeStyle=rgba(s.color,alpha);ctx.lineWidth=.8+depth*.6;ctx.beginPath();
+        for(var j=0;j<=s.sides;j++){var a=Math.PI*2*j/s.sides;
+          j===0?ctx.moveTo(Math.cos(a)*sz,Math.sin(a)*sz):ctx.lineTo(Math.cos(a)*sz,Math.sin(a)*sz);}
+        ctx.closePath();ctx.stroke();
+        ctx.scale(.5,.5);ctx.rotate(angle*.3);ctx.beginPath();
+        for(var j=0;j<=s.sides;j++){var a=Math.PI*2*j/s.sides;
+          j===0?ctx.moveTo(Math.cos(a)*sz,Math.sin(a)*sz):ctx.lineTo(Math.cos(a)*sz,Math.sin(a)*sz);}
+        ctx.closePath();ctx.stroke();ctx.restore();}
     }
 
-    // ─── パターン2: ウェーブメッシュ（3D波面グリッド） ───
+    // ─── 2: ウェーブメッシュ ───
     function drawWaveMesh(){
-      ctx.clearRect(0, 0, W, H);
-      var cols = 28, rows = 16;
-      var cellW = W / (cols - 1);
-      var cellH = H / (rows - 1);
-      var pts = [];
-
-      for(var r = 0; r < rows; r++){
-        pts[r] = [];
-        for(var c = 0; c < cols; c++){
-          var x = c * cellW;
-          var y = r * cellH;
-          // 複合波による3D地形
-          var wave = Math.sin(c * 0.35 + t * 0.8) * Math.cos(r * 0.4 + t * 0.5) * 25
-                   + Math.sin(c * 0.15 - t * 0.3) * 15
-                   + Math.cos(r * 0.25 + t * 0.6) * 12;
-          // 奥行きによるパースペクティブ
-          var perspective = 0.5 + (r / rows) * 0.5;
-          var px = W * 0.5 + (x - W * 0.5) * perspective;
-          var py = H * 0.2 + (y - H * 0.1) * perspective + wave * perspective;
-          pts[r][c] = {x: px, y: py, wave: wave};
-        }
-      }
-
-      // 横線
-      for(var r = 0; r < rows; r++){
-        ctx.beginPath();
-        var baseAlpha = 0.03 + (r / rows) * 0.08;
-        ctx.strokeStyle = 'rgba(' + brand.r + ',' + brand.g + ',' + brand.b + ',' + baseAlpha + ')';
-        ctx.lineWidth = 0.5 + (r / rows) * 0.8;
-        for(var c = 0; c < cols; c++){
-          var p = pts[r][c];
-          if(c === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
-
-      // 縦線
-      for(var c = 0; c < cols; c++){
-        ctx.beginPath();
-        ctx.strokeStyle = 'rgba(' + accent.r + ',' + accent.g + ',' + accent.b + ',0.04)';
-        ctx.lineWidth = 0.5;
-        for(var r = 0; r < rows; r++){
-          var p = pts[r][c];
-          if(r === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-        }
-        ctx.stroke();
-      }
-
-      // ハイライトドット（波の頂点付近）
-      for(var r = 0; r < rows; r += 2){
-        for(var c = 0; c < cols; c += 2){
-          var p = pts[r][c];
-          if(p.wave > 15){
-            var a = 0.05 + (p.wave - 15) * 0.006;
-            ctx.fillStyle = 'rgba(' + accent.r + ',' + accent.g + ',' + accent.b + ',' + a + ')';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 1.5 + (p.wave - 15) * 0.08, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
+      ctx.clearRect(0,0,W,H);
+      var cols=28,rows=16,pts=[];
+      for(var r=0;r<rows;r++){pts[r]=[];
+        for(var c=0;c<cols;c++){var x=c*W/(cols-1),y=r*H/(rows-1);
+          var wave=Math.sin(c*.35+t*.8)*Math.cos(r*.4+t*.5)*25+Math.sin(c*.15-t*.3)*15+Math.cos(r*.25+t*.6)*12;
+          var persp=.5+(r/rows)*.5;
+          pts[r][c]={x:W*.5+(x-W*.5)*persp,y:H*.2+(y-H*.1)*persp+wave*persp,wave:wave};}}
+      for(var r=0;r<rows;r++){ctx.beginPath();ctx.strokeStyle=rgba(brand,.03+(r/rows)*.08);
+        ctx.lineWidth=.5+(r/rows)*.8;
+        for(var c=0;c<cols;c++){var p=pts[r][c];c===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();}
+      for(var c=0;c<cols;c++){ctx.beginPath();ctx.strokeStyle=rgba(accent,.04);ctx.lineWidth=.5;
+        for(var r=0;r<rows;r++){var p=pts[r][c];r===0?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y);}ctx.stroke();}
+      for(var r=0;r<rows;r+=2)for(var c=0;c<cols;c+=2){var p=pts[r][c];
+        if(p.wave>15){ctx.fillStyle=rgba(accent,.05+(p.wave-15)*.006);
+          ctx.beginPath();ctx.arc(p.x,p.y,1.5+(p.wave-15)*.08,0,Math.PI*2);ctx.fill();}}
     }
 
-    var drawFns = [drawWireSphere, drawFloatingGeo, drawWaveMesh];
+    // ─── 3: パーティクルコンステレーション ───
+    var nodes=[];
+    (function(){for(var i=0;i<60;i++) nodes.push({
+      x:Math.random()*W||Math.random()*1440,y:Math.random()*H||Math.random()*900,
+      vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+      r:1+Math.random()*2,color:Math.random()>.5?brand:accent});})();
+    function drawConstellation(){
+      ctx.clearRect(0,0,W,H);
+      var linkDist=150;
+      for(var i=0;i<nodes.length;i++){var n=nodes[i];
+        n.x+=n.vx;n.y+=n.vy;
+        if(n.x<0||n.x>W)n.vx*=-1;if(n.y<0||n.y>H)n.vy*=-1;
+        ctx.fillStyle=rgba(n.color,.12);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill();
+        for(var j=i+1;j<nodes.length;j++){var m=nodes[j];
+          var dx=n.x-m.x,dy=n.y-m.y,dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<linkDist){ctx.strokeStyle=rgba(accent,.06*(1-dist/linkDist));ctx.lineWidth=.6;
+            ctx.beginPath();ctx.moveTo(n.x,n.y);ctx.lineTo(m.x,m.y);ctx.stroke();}}}
+    }
+
+    // ─── 4: 回転トーラス ───
+    function drawTorus(){
+      ctx.clearRect(0,0,W,H);
+      var cx=W*.5,cy=H*.5,R=Math.min(W,H)*.25,r=R*.35;
+      var segsA=24,segsB=12;
+      for(var i=0;i<segsA;i++){ctx.beginPath();
+        for(var j=0;j<=segsB;j++){var u=Math.PI*2*i/segsA,v=Math.PI*2*j/segsB;
+          var x=(R+r*Math.cos(v))*Math.cos(u),y=r*Math.sin(v),z=(R+r*Math.cos(v))*Math.sin(u);
+          var cA=Math.cos(t*.25),sA=Math.sin(t*.25),cB=Math.cos(t*.18),sB=Math.sin(t*.18);
+          var x1=x*cA-z*sA,z1=x*sA+z*cA,y1=y*cB-z1*sB,z2=y*sB+z1*cB;
+          var sc=1/(1+z2*.002),sx=cx+x1*sc,sy=cy+y1*sc;
+          j===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+        ctx.strokeStyle=rgba(brand,.04+(Math.sin(t+i)*.5+.5)*.06);ctx.lineWidth=.7;ctx.stroke();}
+      for(var j=0;j<segsB;j++){ctx.beginPath();
+        for(var i=0;i<=segsA;i++){var u=Math.PI*2*i/segsA,v=Math.PI*2*j/segsB;
+          var x=(R+r*Math.cos(v))*Math.cos(u),y=r*Math.sin(v),z=(R+r*Math.cos(v))*Math.sin(u);
+          var cA=Math.cos(t*.25),sA=Math.sin(t*.25),cB=Math.cos(t*.18),sB=Math.sin(t*.18);
+          var x1=x*cA-z*sA,z1=x*sA+z*cA,y1=y*cB-z1*sB,z2=y*sB+z1*cB;
+          var sc=1/(1+z2*.002),sx=cx+x1*sc,sy=cy+y1*sc;
+          i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);}
+        ctx.strokeStyle=rgba(accent,.04+(Math.cos(t+j)*.5+.5)*.05);ctx.lineWidth=.6;ctx.stroke();}
+    }
+
+    // ─── 5: DNAダブルヘリックス ───
+    function drawHelix(){
+      ctx.clearRect(0,0,W,H);
+      var cx=W*.5,amplitude=Math.min(W,H)*.18,steps=80,segH=H*1.3/steps;
+      for(var strand=0;strand<2;strand++){ctx.beginPath();
+        for(var i=0;i<=steps;i++){var angle=i*.15+t*.6+strand*Math.PI;
+          var x=cx+Math.cos(angle)*amplitude,y=-H*.15+i*segH;
+          var z=Math.sin(angle);var depth=.5+(z+1)*.25;
+          ctx.lineWidth=.5+depth*1.2;
+          i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);}
+        ctx.strokeStyle=rgba(strand===0?brand:accent,.08);ctx.stroke();}
+      // 横のつなぎ
+      for(var i=0;i<=steps;i+=3){var angle=i*.15+t*.6;
+        var x1=cx+Math.cos(angle)*amplitude,x2=cx+Math.cos(angle+Math.PI)*amplitude;
+        var y=-H*.15+i*segH;
+        var z=Math.sin(angle);var alpha=.03+Math.abs(z)*.06;
+        ctx.strokeStyle=rgba(accent,alpha);ctx.lineWidth=.5;
+        ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
+        // 結合点
+        ctx.fillStyle=rgba(brand,alpha+.03);ctx.beginPath();ctx.arc((x1+x2)*.5,y,1.8,0,Math.PI*2);ctx.fill();}
+    }
+
+    // ─── 6: アイソメトリックキューブグリッド ───
+    function drawIsoCubes(){
+      ctx.clearRect(0,0,W,H);
+      var size=40,cols=Math.ceil(W/size)+4,rows=Math.ceil(H/size)+4;
+      for(var r=-2;r<rows;r++){for(var c=-2;c<cols;c++){
+        var ox=c*size*1.5+((r%2)*.75*size),oy=r*size*.86;
+        var elev=Math.sin(c*.3+t*.5)*Math.cos(r*.4+t*.35)*15+Math.sin((c+r)*.2-t*.2)*8;
+        var py=oy-elev;var alpha=.02+Math.abs(elev)*.003;
+        // 菱形の上面
+        ctx.beginPath();
+        ctx.moveTo(ox,py-size*.28);ctx.lineTo(ox+size*.5,py);
+        ctx.lineTo(ox,py+size*.28);ctx.lineTo(ox-size*.5,py);ctx.closePath();
+        ctx.strokeStyle=rgba(elev>5?accent:brand,alpha+.02);ctx.lineWidth=.5;ctx.stroke();
+        if(elev>8){ctx.fillStyle=rgba(accent,.015+elev*.002);ctx.fill();}
+      }}
+    }
+
+    // ─── 7: オービタルリング（多重軌道） ───
+    var orbits=[];
+    (function(){for(var i=0;i<6;i++) orbits.push({
+      rx:120+Math.random()*200,ry:40+Math.random()*80,
+      tiltX:Math.random()*Math.PI*.4-.2,tiltZ:Math.random()*Math.PI,
+      speed:.15+Math.random()*.35,offset:Math.random()*Math.PI*2,
+      particles:8+Math.floor(Math.random()*8),color:Math.random()>.5?brand:accent});})();
+    function drawOrbital(){
+      ctx.clearRect(0,0,W,H);
+      var cx=W*.5,cy=H*.5;
+      for(var o=0;o<orbits.length;o++){var orb=orbits[o];
+        // 軌道リング
+        ctx.beginPath();ctx.strokeStyle=rgba(orb.color,.04);ctx.lineWidth=.5;
+        for(var i=0;i<=64;i++){var a=Math.PI*2*i/64;
+          var x=Math.cos(a)*orb.rx,y=Math.sin(a)*orb.ry;
+          var cT=Math.cos(orb.tiltZ+t*.05),sT=Math.sin(orb.tiltZ+t*.05);
+          var px=cx+x*cT-y*sT*Math.cos(orb.tiltX),py=cy+x*sT*.5+y*cT*.5;
+          i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);}ctx.stroke();
+        // パーティクル
+        for(var p=0;p<orb.particles;p++){var a=Math.PI*2*p/orb.particles+t*orb.speed+orb.offset;
+          var x=Math.cos(a)*orb.rx,y=Math.sin(a)*orb.ry;
+          var cT=Math.cos(orb.tiltZ+t*.05),sT=Math.sin(orb.tiltZ+t*.05);
+          var px=cx+x*cT-y*sT*Math.cos(orb.tiltX),py=cy+x*sT*.5+y*cT*.5;
+          var z=Math.sin(a);var alpha=.06+(z+1)*.08;
+          ctx.fillStyle=rgba(orb.color,alpha);ctx.beginPath();ctx.arc(px,py,1.5+(z+1),0,Math.PI*2);ctx.fill();}}
+      // 中心グロー
+      var grad=ctx.createRadialGradient(cx,cy,0,cx,cy,40);
+      grad.addColorStop(0,rgba(accent,.06));grad.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,40,0,Math.PI*2);ctx.fill();
+    }
+
+    var drawFns=[drawWireSphere,drawFloatingGeo,drawWaveMesh,drawConstellation,drawTorus,drawHelix,drawIsoCubes,drawOrbital];
 
     function loop(){
-      t += 0.016;
+      t+=.016;
       drawFns[pattern]();
-      raf = requestAnimationFrame(loop);
+      raf=requestAnimationFrame(loop);
     }
-    loop();
 
-    // パフォーマンス: 非表示時停止
-    var observer = new IntersectionObserver(function(entries){
-      if(entries[0].isIntersecting){ if(!raf) loop(); }
-      else { cancelAnimationFrame(raf); raf = null; }
-    }, {threshold: 0});
-    observer.observe(canvas);
+    // ページ非表示時に停止（タブ切替対応）
+    document.addEventListener('visibilitychange',function(){
+      if(document.hidden){cancelAnimationFrame(raf);raf=null;}
+      else if(!raf) loop();
+    });
+    loop();
   })();
 })();
 </script>
